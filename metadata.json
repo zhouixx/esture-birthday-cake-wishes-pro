@@ -1,0 +1,7 @@
+{
+  "name": "Gesture Birthday Cake Wishes",
+  "description": "A hand-gesture controlled 3D particle birthday cake with candles, fireworks, floating particles, and an interactive birthday card.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
