@@ -40,7 +40,7 @@ npm run dev
 本地开发默认地址：
 
 ```text
-http://127.0.0.1:3000/esture-birthday-cake-wishes/
+http://127.0.0.1:3000/esture-birthday-cake-wishes-pro/
 ```
 
 ## 打包构建
@@ -64,7 +64,7 @@ npm run preview
 推送到 `main` 分支后，可以在仓库 Settings -> Pages 中选择 GitHub Actions 作为部署来源。部署完成后访问：
 
 ```text
-https://<your-github-username>.github.io/esture-birthday-cake-wishes/
+https://<your-github-username>.github.io/esture-birthday-cake-wishes-pro/
 ```
 
 ## 项目结构
