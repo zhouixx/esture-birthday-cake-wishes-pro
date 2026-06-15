@@ -183,10 +183,13 @@ const GestureTree: React.FC = () => {
     const sizes = new Float32Array(PARTICLE_COUNT);
     const alphas = new Float32Array(PARTICLE_COUNT);
     
-    const colorCake = new THREE.Color(0xffc2d8);
-    const colorCream = new THREE.Color(0xfff3d9);
-    const colorBerry = new THREE.Color(0xff5c8a);
-    const colorBlue = new THREE.Color(0x78d9ff);
+    const colorCake = new THREE.Color(0xff9ec7);
+    const colorCakeDeep = new THREE.Color(0xff6fa8);
+    const colorCream = new THREE.Color(0xfff2d8);
+    const colorIcing = new THREE.Color(0xffffff);
+    const colorBerry = new THREE.Color(0xff3f7f);
+    const colorBlue = new THREE.Color(0x75ddff);
+    const colorMint = new THREE.Color(0x9ff3d5);
     const colorGold = new THREE.Color(0xffd166);
     const colorCandle = new THREE.Color(0x7bdff2);
     const colorFlame = new THREE.Color(0xff8c1a);
@@ -205,38 +208,50 @@ const GestureTree: React.FC = () => {
       let targetX = 0;
       let targetZ = 0;
 
-      if (pct < 0.7) {
+      if (pct < 0.64) {
         const tierPick = Math.random();
         const tier =
-          tierPick < 0.46
-            ? { bottom: -8.8, top: -4.35, radius: 11.7, color: colorCake }
-            : tierPick < 0.76
-            ? { bottom: -3.9, top: 0.45, radius: 8.8, color: colorCream }
-            : { bottom: 0.9, top: 5.05, radius: 6.1, color: colorCake };
+          tierPick < 0.48
+            ? { bottom: -8.8, top: -4.35, radius: 11.8, color: colorCake }
+            : tierPick < 0.78
+            ? { bottom: -3.9, top: 0.45, radius: 8.9, color: colorCream }
+            : { bottom: 0.9, top: 5.05, radius: 6.15, color: colorCakeDeep };
         const surfaceBias = Math.random();
-        radius = surfaceBias > 0.78
+        radius = surfaceBias > 0.72
           ? tier.radius * (0.9 + Math.random() * 0.1)
           : tier.radius * Math.sqrt(Math.random()) * 0.98;
         y = tier.bottom + Math.random() * (tier.top - tier.bottom);
         r = radius;
-        targetX = Math.cos(angle) * r + (Math.random() - 0.5) * 0.25;
-        targetZ = Math.sin(angle) * r * 0.72 + (Math.random() - 0.5) * 0.25;
-        tempColor.copy(tier.color).multiplyScalar(0.94 + Math.random() * 0.22);
-      } else if (pct < 0.86) {
-        const rings = [
-          { y: -4.1, radius: 11.9 },
-          { y: 0.65, radius: 8.9 },
-          { y: 5.25, radius: 6.15 },
-        ];
-        const ring = rings[Math.floor(Math.random() * rings.length)];
-        const drip = Math.random() > 0.58 ? -Math.random() * 1.65 : 0;
-        radius = ring.radius + (Math.random() - 0.5) * 0.8;
-        y = ring.y + drip + (Math.random() - 0.5) * 0.35;
-        r = radius;
         targetX = Math.cos(angle) * r + (Math.random() - 0.5) * 0.22;
         targetZ = Math.sin(angle) * r * 0.72 + (Math.random() - 0.5) * 0.22;
-        tempColor.copy(Math.random() > 0.5 ? colorCream : colorBerry).multiplyScalar(1.2);
-      } else if (pct < 0.915) {
+        const sideGlow = 0.88 + (targetZ / (tier.radius * 0.72) + 1) * 0.13;
+        tempColor.copy(tier.color).lerp(colorIcing, Math.random() * 0.12).multiplyScalar(sideGlow);
+      } else if (pct < 0.82) {
+        const rings = [
+          { y: -4.1, radius: 11.9, waves: 18 },
+          { y: 0.65, radius: 8.9, waves: 15 },
+          { y: 5.25, radius: 6.15, waves: 12 },
+        ];
+        const ring = rings[Math.floor(Math.random() * rings.length)];
+        const scallop = Math.sin(angle * ring.waves) * 0.42;
+        const drip = Math.random() > 0.54 ? -Math.random() * (0.8 + Math.random() * 1.5) : 0;
+        radius = ring.radius + scallop + (Math.random() - 0.5) * 0.45;
+        y = ring.y + drip + (Math.random() - 0.5) * 0.24;
+        r = radius;
+        targetX = Math.cos(angle) * r + (Math.random() - 0.5) * 0.18;
+        targetZ = Math.sin(angle) * r * 0.72 + (Math.random() - 0.5) * 0.18;
+        tempColor.copy(Math.random() > 0.72 ? colorBerry : colorIcing).lerp(colorCream, Math.random() * 0.35).multiplyScalar(1.16 + Math.random() * 0.18);
+      } else if (pct < 0.89) {
+        const candyAngle = Math.random() * Math.PI * 2;
+        const candyRadius = 1.05 * Math.sqrt(Math.random());
+        const orbit = 1.2 + Math.random() * 10.6;
+        const tierY = Math.random() > 0.45 ? 5.55 : Math.random() > 0.5 ? 0.9 : -4.0;
+        targetX = Math.cos(candyAngle) * orbit + Math.cos(angle) * candyRadius;
+        y = tierY + Math.random() * 0.65;
+        targetZ = Math.sin(candyAngle) * orbit * 0.55 + Math.sin(angle) * candyRadius * 0.4;
+        const candyPick = Math.random();
+        tempColor.copy(candyPick < 0.34 ? colorBerry : candyPick < 0.67 ? colorGold : colorMint).multiplyScalar(1.2 + Math.random() * 0.3);
+      } else if (pct < 0.94) {
         const candleXs = [-4.4, -2.2, 0, 2.2, 4.4];
         const candleX = candleXs[Math.floor(Math.random() * candleXs.length)];
         const candleAngle = Math.random() * Math.PI * 2;
@@ -361,12 +376,35 @@ const GestureTree: React.FC = () => {
     };
 
     // Subtle solid cake scaffold makes the particle model read as cake immediately.
-    addCakeCylinder(12.1, 4.4, -6.6, 0xff8fb8, 0.34);
-    addCakeCylinder(11.9, 0.55, -4.1, 0xfff4df, 0.54);
-    addCakeCylinder(8.9, 4.1, -1.7, 0xffc0d8, 0.36);
-    addCakeCylinder(8.7, 0.55, 0.65, 0xfff4df, 0.58);
-    addCakeCylinder(6.2, 3.7, 3.1, 0xff8fb8, 0.38);
-    addCakeCylinder(6.0, 0.65, 5.2, 0xfff4df, 0.66);
+    addCakeCylinder(12.2, 4.4, -6.6, 0xff8fba, 0.42);
+    addCakeCylinder(12.1, 0.62, -4.1, 0xfff7e8, 0.7);
+    addCakeCylinder(9.05, 4.1, -1.7, 0xffbfd9, 0.42);
+    addCakeCylinder(8.9, 0.62, 0.65, 0xfff7e8, 0.72);
+    addCakeCylinder(6.3, 3.7, 3.1, 0xff73a9, 0.46);
+    addCakeCylinder(6.15, 0.72, 5.2, 0xfff7e8, 0.78);
+
+    const addRibbon = (y: number, radius: number, color: number, opacity = 0.52) => {
+      const geometry = new THREE.TorusGeometry(radius, 0.1, 12, 160);
+      const material = new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 0.18,
+        transparent: true,
+        opacity,
+        roughness: 0.42,
+        metalness: 0.05,
+      });
+      const ribbon = new THREE.Mesh(geometry, material);
+      ribbon.rotation.x = Math.PI / 2;
+      ribbon.scale.z = 0.58;
+      ribbon.position.y = y;
+      treeGroup.add(ribbon);
+      cakeSolidResources.push({ geometry, material, baseOpacity: opacity });
+    };
+
+    addRibbon(-4.35, 12.15, 0xffe7a8, 0.62);
+    addRibbon(0.42, 8.9, 0xff7fb8, 0.58);
+    addRibbon(5.0, 6.2, 0xffe7a8, 0.66);
 
     // Store refs
     positionsRef.current = positions;
@@ -437,21 +475,38 @@ const GestureTree: React.FC = () => {
     });
 
     [-4.4, -2.2, 0, 2.2, 4.4].forEach((x, candleIndex) => {
-      for (let i = 0; i < 110; i++) {
-        const t = i / 109;
+      for (let i = 0; i < 130; i++) {
+        const t = i / 129;
         const y = 5.3 + t * 4.1;
-        const stripe = Math.sin(t * Math.PI * 9 + candleIndex) > 0;
-        pushOutlinePoint(x + Math.sin(t * Math.PI * 2) * 0.22, y, 0.45, stripe ? blueGlow : creamGlow, 0.08);
+        const stripe = Math.sin(t * Math.PI * 11 + candleIndex) > 0;
+        pushOutlinePoint(x + Math.sin(t * Math.PI * 2) * 0.24, y, 0.45, stripe ? blueGlow : creamGlow, 0.08);
       }
-      for (let i = 0; i < 95; i++) {
+      for (let i = 0; i < 125; i++) {
         const a = Math.random() * Math.PI * 2;
-        const flameY = 9.9 + Math.random() * 1.7;
-        const flameR = (1 - (flameY - 9.9) / 1.7) * 0.55 * Math.random();
+        const flameY = 9.9 + Math.random() * 1.9;
+        const flameR = (1 - (flameY - 9.9) / 1.9) * 0.62 * Math.random();
         pushFlamePoint(
           x + Math.cos(a) * flameR + (Math.random() - 0.5) * 0.08,
           flameY,
           0.5 + Math.sin(a) * flameR * 0.35,
           flameGlow
+        );
+      }
+    });
+
+    const sprinkleColors = [pinkGlow, creamGlow, blueGlow, flameGlow, new THREE.Color(0x9ff3d5)];
+    [-7.6, -2.5, 2.95, 5.55].forEach((y, rowIndex) => {
+      const rx = rowIndex === 0 ? 10.8 : rowIndex === 1 ? 8 : rowIndex === 2 ? 5.5 : 4.6;
+      const rz = rx * 0.58;
+      for (let i = 0; i < 110; i++) {
+        const a = (i / 110) * Math.PI * 2 + rowIndex * 0.35;
+        if (Math.sin(a * 3 + rowIndex) < -0.25) continue;
+        pushOutlinePoint(
+          Math.cos(a) * rx,
+          y + Math.sin(a * 9) * 0.12,
+          Math.sin(a) * rz,
+          sprinkleColors[(i + rowIndex) % sprinkleColors.length],
+          0.12
         );
       }
     });
@@ -1325,7 +1380,7 @@ const GestureTree: React.FC = () => {
                   <p className="mt-4">愿你新的一岁平安喜乐，心里有光，眼里有星，所有期待都慢慢变成真实的惊喜。</p>
                 </div>
                 <div className="mt-8 text-sm text-yellow-100/70">
-                  粒子围绕贺卡悬浮，和生日蛋糕保持同一粉金主题
+                  愿这一刻像烛光一样明亮，把甜蜜、好运和惊喜都送给你
                 </div>
               </div>
             </div>
